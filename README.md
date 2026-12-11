@@ -15,6 +15,7 @@ notifications, and account administration.
 - Donor and recipient registration, sign-in, and editable profiles
 - Search for available donors by blood group and city
 - Create blood requests and notify matching registered donors
+- Send real-time emergency alerts to available, opted-in matching donors
 - Donor responses to requests, with in-app notifications to requesters
 - Donation appointment and completion records
 - Donation camp discovery and registration
@@ -95,6 +96,20 @@ setup key publicly; use HTTPS and a secret manager for deployed environments.
 | Variable | Required | Description |
 | --- | --- | --- |
 | `VITE_API_URL` | No | API base URL; defaults to `http://localhost:5000/api` |
+| `VITE_SOCKET_URL` | No | Socket.IO server URL; defaults to the API host |
+
+## Emergency blood requests
+
+Recipients can mark a request as an emergency and provide a contact number and
+description. Donors must be available and enable **Receive emergency alerts** in
+their profile. The authenticated Socket.IO connection then delivers the request
+only to active, opted-in donors with the matching blood group. Emergency
+request details are limited to the requester, administrators, and matching
+opted-in donors. Acceptances are capped at the requested number of units.
+
+The Socket.IO endpoint uses the same host and `CLIENT_URL` origins as the API.
+The frontend derives its socket URL from `VITE_API_URL`; set `VITE_SOCKET_URL`
+only when the Socket.IO server is hosted at a different URL.
 
 ## API overview
 
@@ -107,6 +122,23 @@ setup key publicly; use HTTPS and a secret manager for deployed environments.
 - `/api/admin/*` (administrator access)
 
 Authenticated API calls use `Authorization: Bearer <token>`.
+
+### Test real-time emergency alerts locally
+
+1. Start MongoDB, the backend, and the frontend using the commands above.
+2. Register a recipient account and a donor account with the same blood group.
+3. Sign in as the donor, open **Account settings**, enable both **Available to
+   donate** and **Receive emergency alerts**, and save.
+4. Open **Notifications** in the donor session and check that its connection
+   status reads **Connected**.
+5. In a separate browser/private window, sign in as the recipient and create an
+   emergency request with a future needed-by date, contact number, hospital,
+   location, units, urgency, and description.
+6. The donor window should receive the alert without refreshing. Test **Reject**
+   to dismiss it, or create another request and test **Accept request**. The
+   recipient should receive an in-app notification immediately; for requests
+   needing multiple units, further eligible donors can accept until all places
+   are filled.
 
 ## Production checklist
 

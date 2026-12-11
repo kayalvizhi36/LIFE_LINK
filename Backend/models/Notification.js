@@ -6,6 +6,7 @@ const notificationSchema = new mongoose.Schema({
   message: { type: String, required: true, maxlength: 500 },
   type: { type: String, enum: ["request", "donation", "camp", "system"], default: "system" },
   link: { type: String, default: "" },
+  request: { type: mongoose.Schema.Types.ObjectId, ref: "BloodRequest", default: null },
   readAt: { type: Date, default: null },
 }, { timestamps: true });
 

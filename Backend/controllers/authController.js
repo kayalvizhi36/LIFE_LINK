@@ -12,6 +12,7 @@ const publicUser = (user) => ({
   city: user.city,
   state: user.state,
   availableToDonate: user.availableToDonate,
+  emergencyNotificationsEnabled: user.emergencyNotificationsEnabled,
   lastDonationDate: user.lastDonationDate,
   createdAt: user.createdAt,
 });
@@ -48,7 +49,18 @@ exports.me = asyncHandler(async (req, res) => {
 });
 
 exports.updateProfile = asyncHandler(async (req, res) => {
-  const allowed = ["name", "phone", "bloodGroup", "city", "state", "availableToDonate"];
+  const allowed = ["name", "phone", "bloodGroup", "city", "state", "availableToDonate", "emergencyNotificationsEnabled"];
+  if (
+    req.user.role !== "donor"
+    && (req.body.availableToDonate !== undefined || req.body.emergencyNotificationsEnabled !== undefined)
+  ) {
+    return res.status(403).json({ message: "Only donor accounts can change donor availability and emergency alert settings." });
+  }
+  for (const key of ["availableToDonate", "emergencyNotificationsEnabled"]) {
+    if (req.body[key] !== undefined && typeof req.body[key] !== "boolean") {
+      return res.status(400).json({ message: `${key} must be true or false.` });
+    }
+  }
   for (const key of allowed) {
     if (req.body[key] !== undefined) req.user[key] = req.body[key];
   }

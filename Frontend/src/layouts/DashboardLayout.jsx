@@ -16,7 +16,7 @@ const links = [
 ];
 
 export default function DashboardLayout() {
-  const { user, logout } = useAuth();
+  const { user, logout, socket, socketConnected } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [unread, setUnread] = useState(0);
@@ -25,8 +25,20 @@ export default function DashboardLayout() {
   useEffect(() => {
     api.get("/notifications")
       .then(({ data }) => setUnread(data.unreadCount))
-      .catch(() => setUnread(0));
-  }, [location.pathname]);
+      .catch((error) => console.error("Could not load notification count:", error));
+    if (!socket) return undefined;
+    const refreshUnread = () => {
+      api.get("/notifications")
+        .then(({ data }) => setUnread(data.unreadCount))
+        .catch((error) => console.error("Could not refresh notification count:", error));
+    };
+    socket.on("receiveEmergencyNotification", refreshUnread);
+    socket.on("requestAccepted", refreshUnread);
+    return () => {
+      socket.off("receiveEmergencyNotification", refreshUnread);
+      socket.off("requestAccepted", refreshUnread);
+    };
+  }, [location.pathname, socket]);
 
   const currentLabel = links.find((link) => link.to === location.pathname)?.label
     || (location.pathname === "/profile" ? "My profile" : location.pathname === "/admin" ? "Administration" : "Notifications");
@@ -75,6 +87,7 @@ export default function DashboardLayout() {
           <button className="icon-button menu-button" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
           <div className="crumb"><span>LifeLink</span><span className="crumb-divider">/</span><strong>{currentLabel}</strong></div>
           <div className="topbar-right">
+            <span className={`connection-status ${socketConnected ? "is-connected" : "is-disconnected"}`}><i />{socketConnected ? "Connected" : "Disconnected"}</span>
             <NavLink to="/notifications" className="topbar-bell" aria-label="Notifications"><Bell size={19} />{unread > 0 && <i />}</NavLink>
             <NavLink to="/profile" className="user-chip">
               <span className="avatar">{user.name?.charAt(0)?.toUpperCase() || "U"}</span>

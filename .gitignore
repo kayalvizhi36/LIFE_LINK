@@ -4,5 +4,6 @@ node_modules/
 !.env.example
 dist/
 coverage/
+.vercel/
 Backend/uploads/*
 !Backend/uploads/.gitkeep

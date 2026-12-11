@@ -16,6 +16,7 @@ export default function ProfilePage() {
     city: user.city || "",
     state: user.state || "",
     availableToDonate: user.availableToDonate ?? true,
+    emergencyNotificationsEnabled: user.emergencyNotificationsEnabled ?? false,
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -63,6 +64,10 @@ export default function ProfilePage() {
             {user.role === "donor" && <div className="form-span availability-control">
               <span className="availability-icon"><Droplet size={17} /></span><span><strong>Available to donate</strong><small>Let people nearby know they can reach out to you.</small></span>
               <label className="switch"><input type="checkbox" checked={form.availableToDonate} onChange={(e) => setForm({ ...form, availableToDonate: e.target.checked })} /><span /></label>
+            </div>}
+            {user.role === "donor" && <div className="form-span availability-control emergency-opt-in">
+              <span className="availability-icon"><Droplet size={17} /></span><span><strong>Receive emergency alerts</strong><small>Share emergency request details only when your blood group matches.</small></span>
+              <label className="switch"><input type="checkbox" checked={form.emergencyNotificationsEnabled} onChange={(e) => setForm({ ...form, emergencyNotificationsEnabled: e.target.checked })} /><span /></label>
             </div>}
             <div className="form-span form-actions"><button className="button button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : <><Save size={16} /> Save changes</>}</button>{success && <span className="inline-saved"><Check size={15} /> Saved</span>}</div>
           </form>

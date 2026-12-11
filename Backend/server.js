@@ -1,11 +1,13 @@
 require("dotenv").config();
 
 const express = require("express");
+const http = require("http");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
 const connectDB = require("./config/db");
+const initializeSocket = require("./config/socket");
 const authRoutes = require("./routes/authRoutes");
 const donorRoutes = require("./routes/donorRoutes");
 const bloodRequestRoutes = require("./routes/bloodRequestRoutes");
@@ -16,6 +18,7 @@ const adminRoutes = require("./routes/adminRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 const app = express();
+const httpServer = http.createServer(app);
 const port = process.env.PORT || 5000;
 
 if (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET) < 32) {
@@ -45,8 +48,11 @@ app.use("/api/admin", adminRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
+const io = initializeSocket(httpServer);
+app.set("io", io);
+
 connectDB()
-  .then(() => app.listen(port, () => console.log(`LifeLink API listening on port ${port}`)))
+  .then(() => httpServer.listen(port, () => console.log(`LifeLink API listening on port ${port}`)))
   .catch((error) => {
     console.error("Could not start LifeLink API:", error.message);
     process.exit(1);

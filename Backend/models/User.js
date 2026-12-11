@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema({
   city: { type: String, trim: true, maxlength: 80, default: "" },
   state: { type: String, trim: true, maxlength: 80, default: "" },
   availableToDonate: { type: Boolean, default: true },
+  emergencyNotificationsEnabled: { type: Boolean, default: false },
   lastDonationDate: { type: Date, default: null },
   isActive: { type: Boolean, default: true },
 }, { timestamps: true });
