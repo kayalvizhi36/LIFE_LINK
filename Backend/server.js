@@ -52,7 +52,7 @@ const io = initializeSocket(httpServer);
 app.set("io", io);
 
 connectDB()
-  .then(() => httpServer.listen(port, () => console.log(`LifeLink API listening on port ${port}`)))
+  .then(() => httpServer.listen(port, "0.0.0.0", () => console.log(`LifeLink API listening on port ${port}`)))
   .catch((error) => {
     console.error("Could not start LifeLink API:", error.message);
     process.exit(1);
